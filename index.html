@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>微伴助手报价生成器 - 优化版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.6s ease-out;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .header p {
+            font-size: 1em;
+            color: #666;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .left-panel {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .right-panel {
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.2em;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e8eaed;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 18px;
+            background: #4a90e2;
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .product-card {
+            border: 2px solid #e8eaed;
+            border-radius: 12px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: #4a90e2;
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.15);
+            border-color: #4a90e2;
+        }
+
+        .product-card:hover::before {
+            transform: scaleY(1);
+        }
+
+        .product-card.selected {
+            border-color: #4a90e2;
+            background: linear-gradient(to right, #f0f7ff 0%, #ffffff 100%);
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.2);
+        }
+
+        .product-card.selected::before {
+            transform: scaleY(1);
+        }
+
+        .product-name {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .product-price {
+            color: #4a90e2;
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .product-desc {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+
+        .product-input {
+            margin-top: 16px;
+        }
+
+        .product-input input[type="number"] {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: #fafbfc;
+        }
+
+        .product-input input[type="number"]:focus {
+            outline: none;
+            border-color: #4a90e2;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        .product-input input[type="number"]::placeholder {
+            color: #999;
+            font-size: 13px;
+        }
+
+        /* 复选框样式优化 */
+        .package-checkbox {
+            display: flex;
+            align-items: flex-start;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1.5px solid transparent;
+        }
+
+        .package-checkbox:hover {
+            background: #e8f4ff;
+            border-color: #4a90e2;
+        }
+
+        .package-checkbox input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 10px;
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .package-checkbox-label {
+            flex: 1;
+            font-size: 14px;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .package-checkbox-price {
+            color: #4a90e2;
+            font-weight: 600;
+        }
+
+        /* 增购席位区域 */
+        .additional-seats {
+            padding: 12px;
+            background: #fff9f0;
+            border-radius: 8px;
+            border: 1.5px solid #ffe4b3;
+        }
+
+        .additional-seats-label {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .additional-seats-price {
+            font-size: 12px;
+            color: #ff9800;
+            font-weight: 600;
+        }
+
+        /* 自定义产品样式 */
+        .add-custom-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .add-custom-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .add-custom-btn:active {
+            transform: translateY(0);
+        }
+
+        .custom-product-item {
+            background: white;
+            border: 2px solid #e8eaed;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .custom-product-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+        }
+
+        .custom-product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .custom-product-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .custom-product-remove {
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .custom-product-remove:hover {
+            background: #ee5a6f;
+            transform: scale(1.05);
+        }
+
+        .custom-product-form {
+            display: grid;
+            gap: 12px;
+        }
+
+        .custom-product-form input,
+        .custom-product-form textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .custom-product-form input:focus,
+        .custom-product-form textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .custom-product-form textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .custom-product-form label {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 5px;
+            display: block;
+            font-weight: 500;
+        }
+
+        .product-discount {
+            display: none;
+            margin-top: 8px;
+            padding: 8px;
+            background: #fff3cd;
+            border-radius: 6px;
+            border: 1px solid #ffc107;
+        }
+
+        .product-discount.active {
+            display: block;
+        }
+
+        .product-discount input {
+            width: 100%;
+            padding: 6px 10px;
+            border: 1px solid #ffc107;
+            border-radius: 6px;
+            font-size: 0.9em;
+        }
+
+        .product-expiry {
+            display: none;
+            margin-top: 8px;
+            padding: 10px;
+            background: #d1ecf1;
+            border-radius: 6px;
+            border: 1px solid #bee5eb;
+        }
+
+        .product-expiry.active {
+            display: block;
+        }
+
+        .product-expiry input[type="date"] {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #17a2b8;
+            border-radius: 6px;
+            font-size: 0.9em;
+            background: white;
+        }
+
+        .quote-preview {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .preview-title {
+            font-size: 1.4em;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .quote-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 3px solid #4a90e2;
+        }
+
+        .quote-item-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .quote-item-detail {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .quote-total {
+            margin-top: 20px;
+            padding: 20px;
+            background: #2c3e50;
+            border-radius: 10px;
+            color: white;
+        }
+
+        .quote-total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .quote-total-final {
+            font-size: 1.5em;
+            font-weight: 700;
+        }
+
+        .quote-section-title {
+            font-size: 1em;
+            color: #666;
+            margin: 20px 0 10px 0;
+            padding: 8px 12px;
+            background: #f5f7fa;
+            border-radius: 6px;
+            font-weight: 600;
+            padding-top: 15px;
+            border-top: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .action-buttons {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: #4a90e2;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(74, 144, 226, 0.3);
+            background: #357abd;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #4a90e2;
+            border: 2px solid #4a90e2;
+        }
+
+        .btn-secondary:hover {
+            background: #4a90e2;
+            color: white;
+        }
+
+        .discount-section {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 2px solid #ffc107;
+        }
+
+        .discount-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .discount-input input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+        }
+
+        .discount-input span {
+            font-weight: 600;
+            color: #856404;
+        }
+
+        .expiry-section {
+            background: #d1ecf1;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 2px solid #17a2b8;
+        }
+
+        .expiry-input {
+            margin-top: 10px;
+        }
+
+        .expiry-input input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #17a2b8;
+            border-radius: 8px;
+        }
+
+        .info-badge {
+            display: inline-block;
+            background: #17a2b8;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-left: 10px;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .right-panel {
+                position: relative;
+                top: 0;
+            }
+        }
+
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #666;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .partners {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .partner-logo {
+            background: #f5f7fa;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 500;
+            color: #4a90e2;
+            font-size: 0.95em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 微伴助手报价生成器</h1>
+            <p>快速生成专业报价方案 · 智能计算 · 一键导出</p>
+        </div>
+
+        <div class="main-content">
+            <div class="left-panel">
+                <!-- 基本信息 -->
+                <div class="section">
+                    <div class="section-title">📋 基本信息</div>
+                    <div class="form-group">
+                        <label>公司名称</label>
+                        <input type="text" id="companyName" placeholder="请输入公司名称（可选）">
+                    </div>
+                    <div class="form-group">
+                        <label>销售姓名</label>
+                        <input type="text" id="salesName" placeholder="请输入销售姓名（可选）">
+                    </div>
+                    <div class="form-group">
+                        <label>销售电话</label>
+                        <input type="text" id="salesPhone" placeholder="请输入销售电话（可选）">
+                    </div>
+                </div>
+
+                <!-- 到期时间设置 -->
+                <div class="section">
+                    <div class="section-title">⏰ 服务期限设置</div>
+                    <div class="expiry-section">
+                        <div style="margin-bottom: 15px;">
+                            <label style="color: #0c5460; font-weight: 600; display: block; margin-bottom: 10px;">期限模式</label>
+                            <div style="display: flex; gap: 15px;">
+                                <label style="display: flex; align-items: center; cursor: pointer;">
+                                    <input type="radio" name="expiryMode" value="global" checked onchange="toggleExpiryMode()" style="margin-right: 5px;">
+                                    <span style="color: #0c5460;">全局期限</span>
+                                </label>
+                                <label style="display: flex; align-items: center; cursor: pointer;">
+                                    <input type="radio" name="expiryMode" value="individual" onchange="toggleExpiryMode()" style="margin-right: 5px;">
+                                    <span style="color: #0c5460;">单独期限</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div id="globalExpirySection">
+                            <label style="color: #0c5460; font-weight: 600;">
+                                产品到期时间 <span class="info-badge">自动按月折算</span>
+                            </label>
+                            <div class="expiry-input">
+                                <input type="date" id="expiryDate">
+                            </div>
+                            <div style="margin-top: 10px; color: #0c5460; font-size: 0.9em;">
+                                💡 系统将根据到期时间自动计算服务月数并折算价格
+                            </div>
+                        </div>
+                        <div id="individualExpirySection" style="display: none;">
+                            <div style="padding: 12px; background: #d1ecf1; border-radius: 8px; border: 1px solid #bee5eb;">
+                                <p style="margin: 0; color: #0c5460; font-size: 0.9em;">
+                                    💡 单独期限模式下，每个产品可设置不同的到期时间
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 折扣设置 -->
+                <div class="section">
+                    <div class="section-title">💰 折扣设置</div>
+                    <div class="discount-section">
+                        <div style="margin-bottom: 15px;">
+                            <label style="color: #856404; font-weight: 600; display: block; margin-bottom: 10px;">折扣模式</label>
+                            <div style="display: flex; gap: 15px;">
+                                <label style="display: flex; align-items: center; cursor: pointer;">
+                                    <input type="radio" name="discountMode" value="global" checked onchange="toggleDiscountMode()" style="margin-right: 5px;">
+                                    <span style="color: #856404;">全局折扣</span>
+                                </label>
+                                <label style="display: flex; align-items: center; cursor: pointer;">
+                                    <input type="radio" name="discountMode" value="individual" onchange="toggleDiscountMode()" style="margin-right: 5px;">
+                                    <span style="color: #856404;">单独折扣</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div id="globalDiscountSection">
+                            <label style="color: #856404; font-weight: 600;">全局折扣比例</label>
+                            <div class="discount-input">
+                                <input type="number" id="discountRate" min="0" max="100" value="100" placeholder="100">
+                                <span>%</span>
+                            </div>
+                            <div style="margin-top: 10px; color: #856404; font-size: 0.9em;">
+                                💡 输入折扣百分比（100=原价，90=9折，80=8折）
+                            </div>
+                        </div>
+                        <div id="individualDiscountSection" style="display: none;">
+                            <div style="color: #856404; font-size: 0.9em;">
+                                💡 为每个产品单独设置折扣，请在产品卡片中输入折扣比例
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 产品选择 -->
+                <div class="section">
+                    <div class="section-title">📦 产品选择</div>
+                    <div class="products-grid" id="productsGrid"></div>
+                </div>
+
+                <!-- 企业微信接口 -->
+                <div class="section">
+                    <div class="section-title">💬 企业微信接口</div>
+                    <div class="products-grid" id="archiveGrid"></div>
+                </div>
+
+                <!-- 自定义产品 -->
+                <div class="section">
+                    <div class="section-title">✨ 自定义产品</div>
+                    <div id="customProductsList"></div>
+                    <button onclick="addCustomProduct()" class="add-custom-btn">
+                        ➕ 添加自定义产品
+                    </button>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="quote-preview">
+                    <div class="preview-title">📊 报价预览</div>
+                    <div id="quoteItems"></div>
+                    <div class="quote-total">
+                        <div class="quote-total-row">
+                            <span>报价日期：</span>
+                            <span id="quoteDate"></span>
+                        </div>
+                        <div class="quote-total-row">
+                            <span>服务期限：</span>
+                            <span id="serviceMonths">12个月</span>
+                        </div>
+                        <div id="discountSection" style="display: none;">
+                            <div class="quote-total-row">
+                                <span>原价小计：</span>
+                                <span id="originalTotal">¥0</span>
+                            </div>
+                            <div class="quote-total-row">
+                                <span>折扣优惠：</span>
+                                <span id="discountAmount">¥0</span>
+                            </div>
+                        </div>
+                        <div class="quote-total-row quote-total-final">
+                            <span>金额总和：</span>
+                            <span id="finalTotal">¥0</span>
+                        </div>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="downloadPDF()">📥 下载PDF报价单</button>
+                        <button class="btn btn-secondary" onclick="copyQuote()">📋 复制报价信息</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>© 2026 微伴助手 · 专业的企业微信营销管理工具</p>
+            <div class="partners">
+                <div class="partner-logo">微伴助手</div>
+                <div class="partner-logo">企业微信</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        // 产品数据
+        const products = [
+            { id: 'basic', name: '基础版', price: 7000, unit: '年', accounts: 50, desc: '包含50个账号', hasPackage: true, additionalPrice: 50 },
+            { id: 'marketing', name: '营销扩展包', price: 7000, unit: '年', accounts: 50, desc: '包含50个账号', hasPackage: true, additionalPrice: 100 },
+            { id: 'sales', name: '销售扩展包', price: 600, unit: '个/年', desc: '按账号数量计费', hasInput: true },
+            { id: 'service', name: '服务扩展包', price: 600, unit: '个/年', desc: '按账号数量计费', hasInput: true },
+            { id: 'conversation', name: '会话扩展包', price: 300, unit: '个/年', desc: '按账号数量计费', hasInput: true },
+            { id: 'smartchat', name: '智慧聊天', price: 1600, unit: '账号/年', desc: '按账号数量计费', hasInput: true }
+        ];
+
+        const archiveProducts = [
+            { id: 'archive_entry_service', name: '会话存档-入门服务版', price: 150, unit: '账号/年', desc: '¥150/账号/年', hasInput: true, hasPrice: false, noGlobalDiscount: true },
+            { id: 'archive_entry_enterprise', name: '会话存档-入门企业版', price: 300, unit: '账号/年', desc: '¥300/账号/年', hasInput: true, hasPrice: false, noGlobalDiscount: true },
+            { id: 'archive_standard_service', name: '会话存档-标准服务版', price: 900, unit: '账号/年', desc: '¥900/账号/年', hasInput: true, hasPrice: false, noGlobalDiscount: true },
+            { id: 'archive_standard_enterprise', name: '会话存档-标准企业版', price: 1800, unit: '账号/年', desc: '¥1800/账号/年', hasInput: true, hasPrice: false, noGlobalDiscount: true },
+            { id: 'archive_interface', name: '互通接口费', price: 0, unit: '账号', desc: '阶梯计费，请输入账号数量', hasInput: true, hasPrice: false, isTiered: true, noGlobalDiscount: true }
+        ];
+
+        let selectedProducts = {};
+        let customProducts = []; // 自定义产品列表
+        let customProductCounter = 0; // 自定义产品计数器
+        let discountRate = 100;  // 默认100%即原价
+        let discountMode = 'global'; // 'global' 或 'individual'
+        let expiryMode = 'global'; // 'global' 或 'individual'
+        let expiryDate = null;
+        let monthsRatio = 1;
+
+        // 初始化
+        function init() {
+            renderProducts();
+            renderArchiveProducts();
+            renderCustomProducts();
+            updateQuoteDate();
+            setupEventListeners();
+            updatePreview();
+        }
+
+        // 添加自定义产品
+        function addCustomProduct() {
+            customProductCounter++;
+            const id = `custom_${customProductCounter}`;
+            customProducts.push({
+                id: id,
+                name: '',
+                price: 0,
+                description: ''
+            });
+            renderCustomProducts();
+        }
+
+        // 删除自定义产品
+        function removeCustomProduct(id) {
+            customProducts = customProducts.filter(p => p.id !== id);
+            delete selectedProducts[id];
+            renderCustomProducts();
+            updatePreview();
+        }
+
+        // 更新自定义产品信息
+        function updateCustomProduct(id, field, value) {
+            const product = customProducts.find(p => p.id === id);
+            if (product) {
+                product[field] = value;
+                
+                // 如果产品名称和价格都已填写，自动添加到选中产品
+                if (product.name && product.price > 0) {
+                    selectedProducts[id] = {
+                        id: id,
+                        name: product.name,
+                        customPrice: parseFloat(product.price),
+                        quantity: 1,
+                        unit: '项',
+                        description: product.description,
+                        isCustom: true
+                    };
+                    updatePreview();
+                } else {
+                    // 如果信息不完整，从选中产品中移除
+                    delete selectedProducts[id];
+                    updatePreview();
+                }
+            }
+        }
+
+        // 渲染自定义产品列表
+        function renderCustomProducts() {
+            const container = document.getElementById('customProductsList');
+            if (customProducts.length === 0) {
+                container.innerHTML = '<div style="text-align: center; color: #999; padding: 20px; font-size: 14px;">暂无自定义产品，点击下方按钮添加</div>';
+                return;
+            }
+            
+            container.innerHTML = customProducts.map(p => `
+                <div class="custom-product-item">
+                    <div class="custom-product-header">
+                        <div class="custom-product-title">自定义产品 #${p.id.replace('custom_', '')}</div>
+                        <button class="custom-product-remove" onclick="removeCustomProduct('${p.id}')">
+                            🗑️ 删除
+                        </button>
+                    </div>
+                    <div class="custom-product-form">
+                        <div>
+                            <label>产品名称 *</label>
+                            <input type="text" 
+                                   placeholder="请输入产品名称（必填）" 
+                                   value="${p.name || ''}"
+                                   onchange="updateCustomProduct('${p.id}', 'name', this.value)">
+                        </div>
+                        <div>
+                            <label>产品金额（元）*</label>
+                            <input type="number" 
+                                   placeholder="请输入金额（必填）" 
+                                   value="${p.price || ''}"
+                                   min="0"
+                                   step="0.01"
+                                   onchange="updateCustomProduct('${p.id}', 'price', this.value)">
+                        </div>
+                        <div>
+                            <label>产品描述（可选）</label>
+                            <textarea placeholder="请输入产品描述、规格说明等（选填）"
+                                      onchange="updateCustomProduct('${p.id}', 'description', this.value)">${p.description || ''}</textarea>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 渲染产品
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = products.map(p => `
+                <div class="product-card" id="card-${p.id}" onclick="toggleProduct('${p.id}')">
+                    <div class="product-name">${p.name}</div>
+                    <div class="product-price">¥${p.price.toLocaleString()}/${p.unit}</div>
+                    <div class="product-desc">${p.desc}</div>
+                    ${p.hasPackage ? `
+                        <div class="product-input" onclick="event.stopPropagation()">
+                            <label class="package-checkbox">
+                                <input type="checkbox" id="package-${p.id}" onchange="togglePackage('${p.id}', this.checked)">
+                                <span class="package-checkbox-label">
+                                    包含50席位套餐包
+                                    <span class="package-checkbox-price">(¥${p.price.toLocaleString()})</span>
+                                </span>
+                            </label>
+                            <div class="additional-seats">
+                                <label class="additional-seats-label">
+                                    增购席位数
+                                    <span class="additional-seats-price">¥${p.additionalPrice}/席位/年</span>
+                                </label>
+                                <input type="number" id="additional-${p.id}" min="0" placeholder="请输入增购席位数量" 
+                                       onchange="updateAdditionalSeats('${p.id}', this.value)">
+                            </div>
+                        </div>
+                    ` : ''}
+                    ${p.hasInput ? `
+                        <div class="product-input" onclick="event.stopPropagation()">
+                            <input type="number" id="qty-${p.id}" min="1" placeholder="数量" 
+                                   onchange="updateQuantity('${p.id}', this.value)">
+                        </div>
+                    ` : ''}
+                    <div class="product-expiry ${expiryMode === 'individual' ? 'active' : ''}" id="expiry-${p.id}" onclick="event.stopPropagation()">
+                        <label style="font-size: 0.85em; color: #0c5460; display: block; margin-bottom: 5px;">产品到期时间</label>
+                        <input type="date" id="item-expiry-${p.id}" onchange="updateItemExpiry('${p.id}', this.value)">
+                    </div>
+                    <div class="product-discount ${discountMode === 'individual' ? 'active' : ''}" id="discount-${p.id}" onclick="event.stopPropagation()">
+                        <input type="number" id="item-discount-${p.id}" min="0" max="100" value="100" 
+                               placeholder="折扣率(100=原价,90=9折)" onchange="updateItemDiscount('${p.id}', this.value)">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 渲染会话存档产品
+        function renderArchiveProducts() {
+            const grid = document.getElementById('archiveGrid');
+            grid.innerHTML = archiveProducts.map(p => `
+                <div class="product-card" id="card-${p.id}" onclick="toggleProduct('${p.id}', true)">
+                    <div class="product-name">${p.name}</div>
+                    <div class="product-desc">${p.desc}</div>
+                    <div class="product-input" onclick="event.stopPropagation()">
+                        <input type="number" id="qty-${p.id}" min="1" placeholder="账号数量" 
+                               onchange="updateQuantity('${p.id}', this.value, true)">
+                        ${p.hasPrice ? `
+                            <input type="number" id="price-${p.id}" min="0" placeholder="单价(元/账号/年)" 
+                                   onchange="updatePrice('${p.id}', this.value)">
+                        ` : ''}
+                    </div>
+                    <div class="product-discount ${discountMode === 'individual' ? 'active' : ''}" id="discount-${p.id}" onclick="event.stopPropagation()">
+                        <input type="number" id="item-discount-${p.id}" min="0" max="100" value="100" 
+                               placeholder="折扣率(100=原价,90=9折)" onchange="updateItemDiscount('${p.id}', this.value)">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 切换产品选择
+        function toggleProduct(id, isArchive = false) {
+            const card = document.getElementById(`card-${id}`);
+            const productList = isArchive ? archiveProducts : products;
+            const product = productList.find(p => p.id === id);
+            
+            if (selectedProducts[id]) {
+                delete selectedProducts[id];
+                card.classList.remove('selected');
+                // 清空套餐包和增购席位的勾选
+                if (product.hasPackage) {
+                    const packageCheckbox = document.getElementById(`package-${id}`);
+                    const additionalInput = document.getElementById(`additional-${id}`);
+                    if (packageCheckbox) packageCheckbox.checked = false;
+                    if (additionalInput) additionalInput.value = '';
+                }
+            } else {
+                selectedProducts[id] = {
+                    ...product,
+                    quantity: product.hasInput ? 1 : 1,
+                    customPrice: product.price,
+                    itemDiscount: 100,
+                    hasPackage: product.hasPackage || false,
+                    packageIncluded: false,
+                    additionalSeats: 0,
+                    additionalPrice: product.additionalPrice || 0
+                };
+                card.classList.add('selected');
+            }
+            updatePreview();
+        }
+
+        // 切换套餐包
+        function togglePackage(id, checked) {
+            if (!selectedProducts[id]) {
+                const product = products.find(p => p.id === id);
+                selectedProducts[id] = {
+                    ...product,
+                    quantity: 1,
+                    customPrice: product.price,
+                    itemDiscount: 100,
+                    hasPackage: true,
+                    packageIncluded: checked,
+                    additionalSeats: 0,
+                    additionalPrice: product.additionalPrice
+                };
+                document.getElementById(`card-${id}`).classList.add('selected');
+            } else {
+                selectedProducts[id].packageIncluded = checked;
+            }
+            updatePreview();
+        }
+
+        // 更新增购席位
+        function updateAdditionalSeats(id, value) {
+            const seats = parseInt(value) || 0;
+            if (!selectedProducts[id]) {
+                const product = products.find(p => p.id === id);
+                selectedProducts[id] = {
+                    ...product,
+                    quantity: 1,
+                    customPrice: product.price,
+                    itemDiscount: 100,
+                    hasPackage: true,
+                    packageIncluded: false,
+                    additionalSeats: seats,
+                    additionalPrice: product.additionalPrice
+                };
+                document.getElementById(`card-${id}`).classList.add('selected');
+            } else {
+                selectedProducts[id].additionalSeats = seats;
+            }
+            updatePreview();
+        }
+
+        // 计算互通接口费阶梯价格
+        function calculateTieredPrice(accounts) {
+            let total = 0;
+            
+            if (accounts <= 0) return 0;
+            
+            // 第1-5个账号，每个50元
+            if (accounts >= 1) {
+                const tier1 = Math.min(accounts, 5);
+                total += tier1 * 50;
+            }
+            
+            // 第6-200个账号，每个40元
+            if (accounts > 5) {
+                const tier2 = Math.min(accounts - 5, 195); // 6-200共195个
+                total += tier2 * 40;
+            }
+            
+            // 第201-500个账号，每个30元
+            if (accounts > 200) {
+                const tier3 = Math.min(accounts - 200, 300); // 201-500共300个
+                total += tier3 * 30;
+            }
+            
+            // 第501-1000个账号，每个20元
+            if (accounts > 500) {
+                const tier4 = Math.min(accounts - 500, 500); // 501-1000共500个
+                total += tier4 * 20;
+            }
+            
+            // 第1001个账号及以上，每个10元
+            if (accounts > 1000) {
+                const tier5 = accounts - 1000;
+                total += tier5 * 10;
+            }
+            
+            return total;
+        }
+
+        // 更新数量
+        function updateQuantity(id, value, isArchive = false) {
+            const qty = parseInt(value) || 0;
+            if (qty > 0) {
+                const productList = isArchive ? archiveProducts : products;
+                const product = productList.find(p => p.id === id);
+                
+                let calculatedPrice = product.price;
+                let totalPrice = 0;
+                
+                // 如果是互通接口费，使用阶梯计价
+                if (product.isTiered) {
+                    totalPrice = calculateTieredPrice(qty);
+                    calculatedPrice = totalPrice; // 总价
+                }
+                
+                if (!selectedProducts[id]) {
+                    selectedProducts[id] = {
+                        ...product,
+                        quantity: qty,
+                        customPrice: product.isTiered ? 0 : product.price,
+                        itemDiscount: 100,
+                        isTiered: product.isTiered || false,
+                        tieredTotalPrice: product.isTiered ? totalPrice : 0
+                    };
+                    document.getElementById(`card-${id}`).classList.add('selected');
+                } else {
+                    selectedProducts[id].quantity = qty;
+                    if (product.isTiered) {
+                        selectedProducts[id].tieredTotalPrice = totalPrice;
+                    }
+                }
+                updatePreview();
+            }
+        }
+
+        // 更新单品折扣
+        function updateItemDiscount(id, value) {
+            const discount = parseFloat(value) || 0;
+            if (selectedProducts[id]) {
+                selectedProducts[id].itemDiscount = discount;
+                updatePreview();
+            }
+        }
+
+        // 切换折扣模式
+        function toggleDiscountMode() {
+            const mode = document.querySelector('input[name="discountMode"]:checked').value;
+            discountMode = mode;
+            
+            // 显示/隐藏对应的折扣区域
+            document.getElementById('globalDiscountSection').style.display = mode === 'global' ? 'block' : 'none';
+            document.getElementById('individualDiscountSection').style.display = mode === 'individual' ? 'block' : 'none';
+            
+            // 更新所有产品卡片的折扣输入框显示状态
+            document.querySelectorAll('.product-discount').forEach(el => {
+                if (mode === 'individual') {
+                    el.classList.add('active');
+                } else {
+                    el.classList.remove('active');
+                }
+            });
+            
+            updatePreview();
+        }
+
+        // 切换期限模式
+        function toggleExpiryMode() {
+            const mode = document.querySelector('input[name="expiryMode"]:checked').value;
+            expiryMode = mode;
+            
+            // 显示/隐藏对应的期限区域
+            document.getElementById('globalExpirySection').style.display = mode === 'global' ? 'block' : 'none';
+            document.getElementById('individualExpirySection').style.display = mode === 'individual' ? 'block' : 'none';
+            
+            // 更新所有产品卡片的期限输入框显示状态
+            document.querySelectorAll('.product-expiry').forEach(el => {
+                if (mode === 'individual') {
+                    el.classList.add('active');
+                } else {
+                    el.classList.remove('active');
+                }
+            });
+            
+            updatePreview();
+        }
+
+        // 更新单品期限
+        function updateItemExpiry(id, value) {
+            if (selectedProducts[id] && value) {
+                const expiry = new Date(value);
+                const today = new Date();
+                const months = Math.round((expiry - today) / (1000 * 60 * 60 * 24 * 30));
+                selectedProducts[id].itemMonths = Math.max(1, months);
+                selectedProducts[id].itemExpiryDate = value;
+                updatePreview();
+            }
+        }
+
+        // 更新价格
+        function updatePrice(id, value) {
+            const price = parseFloat(value) || 0;
+            if (selectedProducts[id]) {
+                selectedProducts[id].customPrice = price;
+                updatePreview();
+            }
+        }
+
+        // 设置事件监听
+        function setupEventListeners() {
+            document.getElementById('discountRate').addEventListener('input', function() {
+                discountRate = parseFloat(this.value) || 100;
+                updatePreview();
+            });
+
+            document.getElementById('expiryDate').addEventListener('change', function() {
+                expiryDate = this.value;
+                calculateMonthsRatio();
+                updatePreview();
+            });
+        }
+
+        // 计算月份比例
+        function calculateMonthsRatio() {
+            if (!expiryDate) {
+                monthsRatio = 1;
+                document.getElementById('serviceMonths').textContent = '12个月';
+                return;
+            }
+
+            const today = new Date();
+            const expiry = new Date(expiryDate);
+            const diffTime = expiry - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            const months = Math.max(1, Math.round(diffDays / 30));
+            
+            monthsRatio = months / 12;
+            document.getElementById('serviceMonths').textContent = `${months}个月`;
+        }
+
+        // 更新报价日期
+        function updateQuoteDate() {
+            const today = new Date();
+            const dateStr = today.toLocaleDateString('zh-CN');
+            document.getElementById('quoteDate').textContent = dateStr;
+        }
+
+        // 更新预览
+        function updatePreview() {
+            const itemsDiv = document.getElementById('quoteItems');
+            let originalTotal = 0;
+            let totalDiscountAmount = 0;
+
+            if (Object.keys(selectedProducts).length === 0) {
+                itemsDiv.innerHTML = '<div style="text-align: center; color: #999; padding: 20px;">暂无选择产品</div>';
+                document.getElementById('finalTotal').textContent = '¥0';
+                document.getElementById('discountSection').style.display = 'none';
+                return;
+            }
+
+            // 分类产品：享受折扣的产品 和 企业微信接口产品
+            const discountedProducts = [];
+            const interfaceProducts = [];
+            
+            Object.values(selectedProducts).forEach(p => {
+                if (p.noGlobalDiscount) {
+                    interfaceProducts.push(p);
+                } else {
+                    discountedProducts.push(p);
+                }
+            });
+
+            let html = '';
+            
+            // 显示享受折扣的产品
+            if (discountedProducts.length > 0) {
+                html += '<div class="quote-section-title">📦 产品服务</div>';
+                
+                discountedProducts.forEach(p => {
+                    let itemOriginal = 0;
+                    let detailText = '';
+                    
+                    // 确定使用的月份比例（单独期限或全局期限）
+                    let itemMonthsRatio = monthsRatio;
+                    if (expiryMode === 'individual' && p.itemMonths) {
+                        itemMonthsRatio = p.itemMonths / 12;
+                    }
+                    
+                    // 处理套餐包产品
+                    if (p.hasPackage) {
+                        let packagePrice = 0;
+                        let additionalPrice = 0;
+                        
+                        if (p.packageIncluded) {
+                            packagePrice = p.customPrice * itemMonthsRatio;
+                            detailText = `套餐包(50席位) ¥${p.customPrice.toLocaleString()}`;
+                        }
+                        
+                        if (p.additionalSeats > 0) {
+                            additionalPrice = p.additionalSeats * p.additionalPrice * itemMonthsRatio;
+                            if (detailText) detailText += ' + ';
+                            detailText += `增购${p.additionalSeats}席位 × ¥${p.additionalPrice}`;
+                        }
+                        
+                        itemOriginal = packagePrice + additionalPrice;
+                        
+                        if (itemMonthsRatio !== 1) {
+                            detailText += ` × ${(itemMonthsRatio * 12).toFixed(1)}个月`;
+                        }
+                        
+                        if (itemOriginal > 0) {
+                            detailText += ` = ¥${itemOriginal.toLocaleString('zh-CN', {maximumFractionDigits: 2})}`;
+                        }
+                    } else if (p.isCustom) {
+                        // 自定义产品
+                        itemOriginal = p.customPrice;
+                        detailText = `¥${p.customPrice.toLocaleString('zh-CN', {maximumFractionDigits: 2})}`;
+                        if (p.description) {
+                            detailText += `<br><span style="color: #666; font-size: 0.85em;">${p.description}</span>`;
+                        }
+                    } else {
+                        // 普通产品
+                        itemOriginal = p.customPrice * p.quantity * itemMonthsRatio;
+                        detailText = `${p.quantity} ${p.unit} × ¥${p.customPrice.toLocaleString()}`;
+                        if (itemMonthsRatio !== 1) {
+                            detailText += ` × ${(itemMonthsRatio * 12).toFixed(1)}个月`;
+                        }
+                        detailText += ` = ¥${itemOriginal.toLocaleString('zh-CN', {maximumFractionDigits: 2})}`;
+                    }
+                    
+                    originalTotal += itemOriginal;
+                    
+                    // 计算折扣
+                    let discountPercent = 0;
+                    let itemFinal = itemOriginal;
+                    
+                    if (discountMode === 'global') {
+                        discountPercent = discountRate;
+                        itemFinal = itemOriginal * (discountRate / 100);
+                    } else {
+                        discountPercent = p.itemDiscount || 100;
+                        itemFinal = itemOriginal * ((p.itemDiscount || 100) / 100);
+                    }
+                    
+                    const itemDiscount = itemOriginal - itemFinal;
+                    totalDiscountAmount += itemDiscount;
+                    
+                    // 只有实际有折扣时才显示折扣信息
+                    const hasDiscount = discountPercent < 100;
+                    
+                    html += `
+                        <div class="quote-item">
+                            <div class="quote-item-name">${p.name}</div>
+                            <div class="quote-item-detail">
+                                ${hasDiscount ? detailText : detailText}
+                                ${hasDiscount ? `<br><span style="color: #f39c12;">${discountPercent}折后: ¥${itemFinal.toLocaleString('zh-CN', {maximumFractionDigits: 2})} (优惠¥${itemDiscount.toLocaleString('zh-CN', {maximumFractionDigits: 2})})</span>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            
+            // 显示企业微信接口产品（不享受折扣）
+            if (interfaceProducts.length > 0) {
+                html += '<div class="quote-section-title">💬 企业微信接口（不参与折扣）</div>';
+                
+                interfaceProducts.forEach(p => {
+                    let itemOriginal = 0;
+                    let detailText = '';
+                    
+                    if (p.isTiered) {
+                        // 阶梯计价产品（互通接口费）
+                        itemOriginal = p.tieredTotalPrice * monthsRatio;
+                        detailText = `${p.quantity}个账号 阶梯计费`;
+                        if (monthsRatio !== 1) {
+                            detailText += ` × ${(monthsRatio * 12).toFixed(1)}个月`;
+                        }
+                        detailText += ` = ¥${itemOriginal.toLocaleString('zh-CN', {maximumFractionDigits: 2})}`;
+                    } else {
+                        // 普通产品
+                        itemOriginal = p.customPrice * p.quantity * monthsRatio;
+                        detailText = `${p.quantity} ${p.unit} × ¥${p.customPrice.toLocaleString()}`;
+                        if (monthsRatio !== 1) {
+                            detailText += ` × ${(monthsRatio * 12).toFixed(1)}个月`;
+                        }
+                        detailText += ` = ¥${itemOriginal.toLocaleString('zh-CN', {maximumFractionDigits: 2})}`;
+                    }
+                    
+                    originalTotal += itemOriginal;
+                    
+                    html += `
+                        <div class="quote-item">
+                            <div class="quote-item-name">${p.name}</div>
+                            <div class="quote-item-detail">${detailText}</div>
+                        </div>
+                    `;
+                });
+            }
+
+            itemsDiv.innerHTML = html;
+
+            const finalTotal = originalTotal - totalDiscountAmount;
+
+            // 如果有折扣，显示折扣明细；否则只显示金额总和
+            if (totalDiscountAmount > 0) {
+                document.getElementById('discountSection').style.display = 'block';
+                document.getElementById('originalTotal').textContent = `¥${originalTotal.toLocaleString('zh-CN', {maximumFractionDigits: 2})}`;
+                document.getElementById('discountAmount').textContent = `-¥${totalDiscountAmount.toLocaleString('zh-CN', {maximumFractionDigits: 2})}`;
+            } else {
+                document.getElementById('discountSection').style.display = 'none';
+            }
+            
+            document.getElementById('finalTotal').textContent = `¥${finalTotal.toLocaleString('zh-CN', {maximumFractionDigits: 2})}`;
+        }
+
+        // 复制报价
+        function copyQuote() {
+            const companyName = document.getElementById('companyName').value || '未填写';
+            const salesName = document.getElementById('salesName').value || '未填写';
+            const salesPhone = document.getElementById('salesPhone').value || '未填写';
+            const quoteDate = document.getElementById('quoteDate').textContent;
+            const serviceMonths = document.getElementById('serviceMonths').textContent;
+            
+            let text = `微伴助手报价单\n\n`;
+            text += `公司名称: ${companyName}\n`;
+            text += `销售姓名: ${salesName}\n`;
+            text += `销售电话: ${salesPhone}\n`;
+            text += `报价日期: ${quoteDate}\n`;
+            text += `服务期限: ${serviceMonths}\n\n`;
+            text += `产品明细:\n`;
+            
+            Object.values(selectedProducts).forEach(p => {
+                let itemTotal = 0;
+                let detailText = '';
+                
+                // 处理套餐包产品
+                if (p.hasPackage) {
+                    let parts = [];
+                    if (p.packageIncluded) {
+                        parts.push(`套餐包(50席位) ¥${p.customPrice.toLocaleString()}`);
+                        itemTotal += p.customPrice * monthsRatio;
+                    }
+                    if (p.additionalSeats > 0) {
+                        parts.push(`增购${p.additionalSeats}席位 × ¥${p.additionalPrice}`);
+                        itemTotal += p.additionalSeats * p.additionalPrice * monthsRatio;
+                    }
+                    detailText = parts.join(' + ');
+                } else if (p.isTiered) {
+                    // 阶梯计价产品
+                    itemTotal = p.tieredTotalPrice * monthsRatio;
+                    detailText = `${p.quantity}个账号 阶梯计费`;
+                } else {
+                    // 普通产品
+                    itemTotal = p.customPrice * p.quantity * monthsRatio;
+                    detailText = `${p.quantity} ${p.unit} × ¥${p.customPrice.toLocaleString()}`;
+                }
+                
+                if (monthsRatio !== 1) {
+                    detailText += ` × ${(monthsRatio * 12).toFixed(1)}个月`;
+                }
+                
+                text += `- ${p.name}: ${detailText} = ¥${itemTotal.toFixed(2)}\n`;
+            });
+            
+            text += `\n原价小计: ${document.getElementById('originalTotal').textContent}\n`;
+            text += `折扣优惠: ${document.getElementById('discountAmount').textContent}\n`;
+            text += `金额总和: ${document.getElementById('finalTotal').textContent}`;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                alert('✅ 报价信息已复制到剪贴板！');
+            });
+        }
+
+        // 下载PDF
+        function downloadPDF() {
+            // 检查是否有选中的产品
+            if (Object.keys(selectedProducts).length === 0) {
+                alert('⚠️ 请先选择产品后再导出PDF报价单！');
+                return;
+            }
+            
+            const companyName = document.getElementById('companyName').value || '客户公司';
+            const salesName = document.getElementById('salesName').value || '销售顾问';
+            const salesPhone = document.getElementById('salesPhone').value || '联系电话';
+            const quoteDate = document.getElementById('quoteDate').textContent;
+            const serviceMonths = document.getElementById('serviceMonths').textContent;
+            
+            // 计算有效期（报价日期+1个月）
+            const today = new Date();
+            const validUntil = new Date(today);
+            validUntil.setMonth(validUntil.getMonth() + 1);
+            const validUntilStr = validUntil.toLocaleDateString('zh-CN');
+            
+            // 获取实际的总价信息
+            let originalTotal = 0;
+            let totalDiscountAmount = 0;
+            
+            // 分类产品
+            const discountedProducts = [];
+            const interfaceProducts = [];
+            
+            Object.values(selectedProducts).forEach(p => {
+                if (p.noGlobalDiscount) {
+                    interfaceProducts.push(p);
+                } else {
+                    discountedProducts.push(p);
+                }
+            });
+
+            let productsHTML = '';
+            let index = 1;
+            
+            // 处理享受折扣的产品
+            discountedProducts.forEach(p => {
+                let itemOriginal = 0;
+                let displayQty = '';
+                let displayPrice = '';
+                
+                if (p.hasPackage) {
+                    let parts = [];
+                    if (p.packageIncluded) {
+                        itemOriginal += p.customPrice * monthsRatio;
+                        parts.push('套餐包50席位');
+                    }
+                    if (p.additionalSeats > 0) {
+                        itemOriginal += p.additionalSeats * p.additionalPrice * monthsRatio;
+                        parts.push(`增购${p.additionalSeats}席位`);
+                    }
+                    displayQty = parts.join('+');
+                    displayPrice = '-';
+                } else {
+                    itemOriginal = p.customPrice * p.quantity * monthsRatio;
+                    displayQty = p.quantity;
+                    displayPrice = `¥${p.customPrice.toLocaleString()}`;
+                }
+                
+                originalTotal += itemOriginal;
+                
+                // 计算折扣
+                let itemFinal = itemOriginal;
+                if (discountMode === 'global') {
+                    itemFinal = itemOriginal * (discountRate / 100);
+                } else {
+                    itemFinal = itemOriginal * ((p.itemDiscount || 100) / 100);
+                }
+                
+                totalDiscountAmount += (itemOriginal - itemFinal);
+                
+                productsHTML += `
+                    <tr>
+                        <td style="padding: 10px; border-bottom: 1px solid #e8eaed; text-align: center;">${index++}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #e8eaed;">${p.name}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #e8eaed; text-align: center;">${displayQty}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #e8eaed; text-align: right;">${displayPrice}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #e8eaed; text-align: right;">¥${itemFinal.toLocaleString('zh-CN', {maximumFractionDigits: 2})}</td>
+                    </tr>
+                `;
+            });
+            
+            // 处理企业微信接口产品
+            interfaceProducts.forEach(p => {
+                let itemOriginal = 0;
+                let displayQty = '';
+                let displayPrice = '';
+                
+                if (p.isTiered) {
+                    itemOriginal = p.tieredTotalPrice * monthsRatio;
+                    displayQty = `${p.quantity}个账号`;
+                    displayPrice = '阶梯计费';
+                } else {
+                    itemOriginal = p.customPrice * p.quantity * monthsRatio;
+                    displayQty = p.quantity;
+                    displayPrice = `¥${p.customPrice.toLocaleString()}`;
+                }
+                
+                originalTotal += itemOriginal;
+                
+                productsHTML += `
+                    <tr>
+                        <td style="padding: 10px; border-bottom: 1px solid #e8eaed; text-align: center;">${index++}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #e8eaed;">${p.name}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #e8eaed; text-align: center;">${displayQty}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #e8eaed; text-align: right;">${displayPrice}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #e8eaed; text-align: right;">¥${itemOriginal.toLocaleString('zh-CN', {maximumFractionDigits: 2})}</td>
+                    </tr>
+                `;
+            });
+            
+            const finalTotal = originalTotal - totalDiscountAmount;
+
+            const pdfContent = `
+                <div style="font-family: 'Microsoft YaHei', sans-serif; padding: 30px 40px; max-width: 800px; margin: 0 auto; background: white;">
+                    <div style="border-bottom: 2px solid #2c3e50; padding-bottom: 15px; margin-bottom: 25px;">
+                        <h1 style="color: #2c3e50; font-size: 26px; margin: 0 0 5px 0; font-weight: 600;">微伴助手</h1>
+                        <h2 style="color: #666; font-size: 16px; margin: 0; font-weight: 400;">产品报价单</h2>
+                    </div>
+
+                    <div style="background: #fafbfc; padding: 15px; border-left: 3px solid #4a90e2; margin-bottom: 20px;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                <td style="padding: 5px 0; width: 22%; color: #666; font-size: 13px;">公司名称</td>
+                                <td style="padding: 5px 0; font-weight: 500; color: #2c3e50; font-size: 13px;">${companyName}</td>
+                                <td style="padding: 5px 0; width: 22%; color: #666; font-size: 13px;">报价日期</td>
+                                <td style="padding: 5px 0; font-weight: 500; color: #2c3e50; font-size: 13px;">${quoteDate}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 5px 0; color: #666; font-size: 13px;">销售顾问</td>
+                                <td style="padding: 5px 0; font-weight: 500; color: #2c3e50; font-size: 13px;">${salesName}</td>
+                                <td style="padding: 5px 0; color: #666; font-size: 13px;">有效期至</td>
+                                <td style="padding: 5px 0; font-weight: 500; color: #2c3e50; font-size: 13px;">${validUntilStr}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 5px 0; color: #666; font-size: 13px;">联系电话</td>
+                                <td style="padding: 5px 0; font-weight: 500; color: #2c3e50; font-size: 13px;">${salesPhone}</td>
+                                <td style="padding: 5px 0; color: #666; font-size: 13px;">服务期限</td>
+                                <td style="padding: 5px 0; font-weight: 500; color: #2c3e50; font-size: 13px;">${serviceMonths}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; border: 1px solid #e8eaed;">
+                        <thead>
+                            <tr style="background: #2c3e50; color: white;">
+                                <th style="padding: 10px; text-align: center; width: 45px; font-weight: 500; font-size: 13px;">序号</th>
+                                <th style="padding: 10px; text-align: left; font-weight: 500; font-size: 13px;">产品名称</th>
+                                <th style="padding: 10px; text-align: center; width: 100px; font-weight: 500; font-size: 13px;">数量</th>
+                                <th style="padding: 10px; text-align: right; width: 100px; font-weight: 500; font-size: 13px;">单价</th>
+                                <th style="padding: 10px; text-align: right; width: 100px; font-weight: 500; font-size: 13px;">小计</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${productsHTML}
+                        </tbody>
+                    </table>
+
+                    <div style="background: #2c3e50; padding: 18px; color: white; border-radius: 4px;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            ${totalDiscountAmount > 0 ? `
+                            <tr>
+                                <td style="padding: 5px 0; font-size: 14px;">原价小计</td>
+                                <td style="padding: 5px 0; text-align: right; font-size: 14px; font-weight: 500;">¥${originalTotal.toLocaleString('zh-CN', {maximumFractionDigits: 2})}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 5px 0; font-size: 14px;">折扣优惠</td>
+                                <td style="padding: 5px 0; text-align: right; font-size: 14px; font-weight: 500;">-¥${totalDiscountAmount.toLocaleString('zh-CN', {maximumFractionDigits: 2})}</td>
+                            </tr>
+                            <tr style="border-top: 1px solid rgba(255,255,255,0.2);">
+                                <td style="padding: 10px 0 0 0; font-size: 17px; font-weight: 600;">金额总和</td>
+                                <td style="padding: 10px 0 0 0; text-align: right; font-size: 20px; font-weight: 700;">¥${finalTotal.toLocaleString('zh-CN', {maximumFractionDigits: 2})}</td>
+                            </tr>
+                            ` : `
+                            <tr>
+                                <td style="padding: 5px 0; font-size: 17px; font-weight: 600;">金额总和</td>
+                                <td style="padding: 5px 0; text-align: right; font-size: 20px; font-weight: 700;">¥${finalTotal.toLocaleString('zh-CN', {maximumFractionDigits: 2})}</td>
+                            </tr>
+                            `}
+                        </table>
+                    </div>
+
+                    <div style="margin-top: 30px; padding-top: 15px; border-top: 1px solid #e8eaed; text-align: center; color: #999; font-size: 12px;">
+                        <p style="margin: 5px 0;">感谢您选择微伴助手 · 专业的企业微信营销管理工具</p>
+                        <p style="margin: 8px 0 0 0;">如有疑问请联系销售顾问</p>
+                    </div>
+                </div>
+            `;
+
+            const element = document.createElement('div');
+            element.innerHTML = pdfContent;
+            element.style.width = '800px';
+            element.style.padding = '20px';
+            element.style.background = 'white';
+            document.body.appendChild(element);
+
+            html2canvas(element, {
+                scale: 2,
+                useCORS: true,
+                logging: false,
+                backgroundColor: '#ffffff'
+            }).then(canvas => {
+                document.body.removeChild(element);
+                
+                const imgData = canvas.toDataURL('image/png');
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4'
+                });
+                
+                const imgWidth = 210; // A4宽度
+                const pageHeight = 297; // A4高度
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                
+                pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+                pdf.save(`微伴助手报价单_${companyName}_${new Date().toLocaleDateString('zh-CN').replace(/\//g, '')}.pdf`);
+                
+                alert('✅ PDF报价单已生成并下载！');
+            }).catch(error => {
+                document.body.removeChild(element);
+                console.error('PDF生成失败:', error);
+                alert('❌ PDF生成失败，请重试或联系技术支持');
+            });
+        }
+
+        // 页面加载完成后初始化
+        window.onload = init;
+    </script>
+</body>
+</html>
